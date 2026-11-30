@@ -1,9 +1,10 @@
-import { Text, View } from "react-native";
+import { Link } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Search() {
   return (
-    <View>
-      <Text>Search</Text>
-    </View>
+    <SafeAreaView>
+      <Link href={"/scan"}>Scan barcode</Link>
+    </SafeAreaView>
   );
 }
