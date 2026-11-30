@@ -1,11 +1,11 @@
 {
   "permissions": {
     "deny": [
-      "Edit(/app/**)",
+      "Edit(/src/**)",
+      "Edit(/types/**)",
       "Edit(/components/**)",
       "Edit(/context/**)",
       "Edit(/hooks/**)",
-      "Edit(/types/**)",
       "Edit(/services/**)",
       "Edit(/app.json)",
       "Edit(/CLAUDE.md)",

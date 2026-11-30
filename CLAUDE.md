@@ -2,6 +2,8 @@
 
 SpineApp is een mobiele boekentracker in React Native + Expo (TypeScript), voor het vak Webframeworks (AP Hogeschool). Het is een **schoolproject met strikte AI-regels**: de meeste code moet de student zelf schrijven. Lees dit bestand volledig voor je iets doet.
 
+`AGENTS.md` is een standaardbestand van de Expo-template. Spreekt het dit bestand tegen, dan geldt `CLAUDE.md`.
+
 ## AI-zones
 
 Je mag alleen code schrijven, aanpassen of voorstellen in deze bestanden en mappen:
@@ -16,13 +18,16 @@ Je mag alleen code schrijven, aanpassen of voorstellen in deze bestanden en mapp
 
 **Al de rest is verboden terrein.** Daar schrijft de student de code zelf:
 
-- `app/` – schermen, layouts, navigatie, route-parameters
-- `components/` – componenten, props en callbacks
-- `context/` – `BooksContext`, `SettingsContext`
-- `hooks/` – eigen hooks
-- `types/` – TypeScript-interfaces (`Book`, `Review`, `Settings`, `BookStatus`)
-- `services/` – AsyncStorage, Notifications, Print, Open Library
+- `src/` – **alles** daarin, o.a.:
+  - `src/app/` – schermen, layouts, navigatie, route-parameters (Expo Router)
+  - `src/components/` – componenten, props en callbacks
+  - `src/context/` – `BooksContext`, `SettingsContext`, `AuthContext`
+  - `src/hooks/` – eigen hooks
+  - `src/services/` – AsyncStorage, Notifications, Print, Open Library
+- `types/` (in de root) – TypeScript-interfaces (`Book`, `Review`, `Settings`, `BookStatus`)
 - `app.json` – configuratie, permissies en plugins van de Expo-features
+
+Let op: de AI-mappen `supabase/` en `styles/` staan in de **root** van het project, niet in `src/`.
 
 ## Wat je NIET doet buiten de AI-zones
 
@@ -46,7 +51,7 @@ Wel toegestaan bij geen-AI-onderdelen: uitleggen hoe een concept werkt in gewone
 
 ## Tech stack
 
-- Expo (template `expo-template-typescript-router`), Expo Router
+- Expo SDK 58, Expo Router (routes in `src/app/`)
 - NativeWind v4 met Tailwind CSS v3
 - Supabase (`@supabase/supabase-js`), AsyncStorage
 - Expo-features: Camera, ImagePicker, Notifications, Print
