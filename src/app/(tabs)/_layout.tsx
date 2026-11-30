@@ -3,24 +3,22 @@ import { NativeTabs } from "expo-router/native-tabs";
 const TabLayout = () => {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name="library">
-        <NativeTabs.Trigger.Label>Bibliotheek</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="terminal" md="terminal" />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="search">
-        <NativeTabs.Trigger.Label>Zoeken</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "star", selected: "star.fill" }}
-          md={{ default: "star_border", selected: "star" }}
+          sf={{ default: "book", selected: "book.fill" }}
         />
       </NativeTabs.Trigger>
 
+      <NativeTabs.Trigger name="search">
+        <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="magnifyingglass" />
+      </NativeTabs.Trigger>
+
       <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Profiel</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "star", selected: "star.fill" }}
-          md={{ default: "star_border", selected: "star" }}
+          sf={{ default: "person.circle", selected: "person.circle.fill" }}
         />
       </NativeTabs.Trigger>
     </NativeTabs>
