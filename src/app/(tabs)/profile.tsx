@@ -1,10 +1,13 @@
-import { Text } from "react-native";
+import { useContext } from "react";
+import { Button } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { AuthContext } from "../../context/AuthContext";
 
 export default function Profile() {
+  const { signOut } = useContext(AuthContext);
   return (
     <SafeAreaView>
-      <Text>Profile</Text>
+      <Button title="Sign Out" onPress={signOut} />
     </SafeAreaView>
   );
 }
