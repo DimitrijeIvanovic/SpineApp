@@ -1,6 +1,7 @@
 export type Rating = 1 | 2 | 3 | 4 | 5;
 export type BookStatus = "to_read" | "reading" | "read";
 export type Sorting = "author" | "title" | "added_at" | "total_pages";
+export type StatusFilterValue = BookStatus | "all";
 
 export interface Book {
   id: number;
