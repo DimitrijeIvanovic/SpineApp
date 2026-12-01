@@ -1,6 +1,6 @@
 import BookCard from "@/components/BookCard";
 import { BooksContext } from "@/context/BooksContext";
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useContext } from "react";
 import { FlatList, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,12 +10,16 @@ export default function Library() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Text>Library</Text>
-      <Link href={{ pathname: "/books/[id]", params: { id: 1 } }}>
-        View book
-      </Link>
       <FlatList
         data={books}
-        renderItem={({ item }) => <BookCard book={item} onPress={() => {}} />}
+        renderItem={({ item }) => (
+          <BookCard
+            book={item}
+            onPress={() =>
+              router.push({ pathname: "/books/[id]", params: { id: item.id } })
+            }
+          />
+        )}
         keyExtractor={(item) => item.id.toString()}
       />
     </SafeAreaView>
