@@ -1,0 +1,124 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import {
+  addBook,
+  getBooks,
+  updateBook,
+  type BookChanges,
+  type NewBook,
+} from "../../supabase/books";
+import type { Book } from "../../types/types";
+import { AuthContext } from "./AuthContext";
+
+interface IBooksContext {
+  books: Book[];
+  loading: boolean;
+  error: string | null;
+  reload: () => void;
+  addBookToLibrary: (book: NewBook) => Promise<void>;
+  updateBookInLibrary: (id: number, changes: BookChanges) => Promise<void>;
+}
+
+export const BooksContext = createContext<IBooksContext>({
+  books: [],
+  loading: false,
+  error: null,
+  reload: () => {},
+  addBookToLibrary: async () => {},
+  updateBookInLibrary: async () => {},
+});
+
+const BooksProvider = ({ children }: { children: ReactNode }) => {
+  const { session } = useContext(AuthContext);
+  const userId = session?.user.id;
+
+  const [books, setBooks] = useState<Book[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [trigger, setTrigger] = useState<number>(0);
+
+  useEffect(() => {
+    if (!userId) {
+      setBooks([]);
+      return;
+    }
+
+    let cancel = false;
+    const loadData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const booksResult = await getBooks();
+        if (cancel) return;
+        setBooks(booksResult);
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Something went wrong when loading the books.");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+
+    return () => {
+      cancel = true;
+    };
+  }, [userId, trigger]);
+
+  const reload = () => {
+    setTrigger((trigger) => trigger + 1);
+  };
+
+  const addBookToLibrary = async (book: NewBook) => {
+    try {
+      const bookResult = await addBook(book);
+      setBooks((currentBooks) => [...currentBooks, bookResult]);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong when adding the book.");
+      }
+    }
+  };
+
+  const updateBookInLibrary = async (id: number, changes: BookChanges) => {
+    try {
+      const bookResult = await updateBook(id, changes);
+      setBooks((currentBooks) =>
+        currentBooks.map((b) => (b.id === bookResult.id ? bookResult : b)),
+      );
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Something went wrong when updating the book.");
+      }
+    }
+  };
+
+  return (
+    <BooksContext.Provider
+      value={{
+        books: books,
+        loading: loading,
+        error: error,
+        reload: reload,
+        addBookToLibrary: addBookToLibrary,
+        updateBookInLibrary: updateBookInLibrary,
+      }}
+    >
+      {children}
+    </BooksContext.Provider>
+  );
+};
+
+export default BooksProvider;

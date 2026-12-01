@@ -1,12 +1,12 @@
+import BooksProvider from "@/context/BooksContext";
 import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator } from "react-native";
 import "../../global.css";
-import AuthProvider, { AuthContext } from "..//context/AuthContext";
+import AuthProvider, { AuthContext } from "../context/AuthContext";
 
 const RootNavigator = () => {
-  const { loading } = useContext(AuthContext);
-  const { session } = useContext(AuthContext);
+  const { loading, session } = useContext(AuthContext);
 
   if (loading) {
     return <ActivityIndicator />;
@@ -34,7 +34,9 @@ const RootNavigator = () => {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootNavigator />
+      <BooksProvider>
+        <RootNavigator />
+      </BooksProvider>
     </AuthProvider>
   );
 }
