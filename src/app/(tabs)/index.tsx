@@ -1,4 +1,5 @@
 import BookCard from "@/components/BookCard";
+import ListEmptyComponent from "@/components/ListEmptyComponent";
 import StatusFilter from "@/components/StatusFilter";
 import { BooksContext } from "@/context/BooksContext";
 import { router } from "expo-router";
@@ -28,6 +29,7 @@ export default function Library() {
           />
         )}
         keyExtractor={(item) => item.id.toString()}
+        ListEmptyComponent={ListEmptyComponent}
       />
     </SafeAreaView>
   );
