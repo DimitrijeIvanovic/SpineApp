@@ -1,7 +1,8 @@
+import SearchResultCard from "@/components/SearchResultCard";
 import { type OpenLibraryDoc, searchBooks } from "@/services/openLibrary";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { Button, TextInput } from "react-native";
+import { Button, FlatList, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Search() {
@@ -32,8 +33,20 @@ export default function Search() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Link href={"/scan"}>Scan barcode</Link>
-      <TextInput onChangeText={setSearch} value={search} />
-      <Button title="Search Books" onPress={() => handleSearch()}></Button>
+      <TextInput
+        onChangeText={setSearch}
+        onSubmitEditing={handleSearch}
+        value={search}
+        placeholder="Title, author or ISBN"
+      />
+      <Button title="Search Books" onPress={handleSearch}></Button>
+      <FlatList
+        data={results}
+        keyExtractor={(item) => item.key}
+        renderItem={({ item }) => (
+          <SearchResultCard result={item} onAdd={() => {}} />
+        )}
+      />
     </SafeAreaView>
   );
 }
