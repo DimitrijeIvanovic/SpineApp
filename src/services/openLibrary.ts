@@ -1,3 +1,6 @@
+import type { NewBook } from "../../supabase/books";
+import type { BookStatus } from "../../types/types";
+
 export interface OpenLibraryDoc {
   title: string;
   author_name?: string[];
@@ -17,4 +20,23 @@ export async function searchBooks(query: string): Promise<OpenLibraryDoc[]> {
   if (!response.ok) throw new Error(`OpenLibrary error: ${response.status}`);
   const data: OpenLibraryResponse = await response.json();
   return data.docs;
+}
+
+export function toNewBook(
+  doc: OpenLibraryDoc,
+  status: BookStatus = "to_read",
+): NewBook {
+  const newBook: NewBook = {
+    title: doc.title,
+    author: doc.author_name ? doc.author_name.join(", ") : "Unknown author",
+    isbn: doc.isbn ? doc.isbn[0] : null,
+    cover_url: doc.cover_i
+      ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+      : null,
+    total_pages: doc.number_of_pages_median ? doc.number_of_pages_median : null,
+    current_page: 0,
+    status,
+    finished_at: null,
+  };
+  return newBook;
 }
