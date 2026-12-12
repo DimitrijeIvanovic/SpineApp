@@ -1,11 +1,19 @@
 import SearchResultCard from "@/components/SearchResultCard";
+import { BooksContext } from "@/context/BooksContext";
 import { type OpenLibraryDoc, searchBooks } from "@/services/openLibrary";
 import { Link } from "expo-router";
-import { useState } from "react";
-import { Button, FlatList, TextInput } from "react-native";
+import { useContext, useState } from "react";
+import {
+  ActivityIndicator,
+  Button,
+  FlatList,
+  Text,
+  TextInput,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Search() {
+  const { addBookToLibrary } = useContext(BooksContext);
   const [search, setSearch] = useState<string>("");
   const [results, setResults] = useState<OpenLibraryDoc[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
@@ -40,6 +48,8 @@ export default function Search() {
         placeholder="Title, author or ISBN"
       />
       <Button title="Search Books" onPress={handleSearch}></Button>
+      {loading && <ActivityIndicator />}
+      {error && <Text>{error}</Text>}
       <FlatList
         data={results}
         keyExtractor={(item) => item.key}
