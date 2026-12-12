@@ -20,7 +20,7 @@ interface IBooksContext {
   loading: boolean;
   error: string | null;
   reload: () => void;
-  addBookToLibrary: (book: NewBook) => Promise<void>;
+  addBookToLibrary: (book: NewBook) => Promise<string | null>;
   updateBookInLibrary: (id: number, changes: BookChanges) => Promise<void>;
 }
 
@@ -29,7 +29,7 @@ export const BooksContext = createContext<IBooksContext>({
   loading: false,
   error: null,
   reload: () => {},
-  addBookToLibrary: async () => {},
+  addBookToLibrary: async () => null,
   updateBookInLibrary: async () => {},
 });
 
@@ -77,15 +77,22 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
     setTrigger((trigger) => trigger + 1);
   };
 
-  const addBookToLibrary = async (book: NewBook) => {
+  const addBookToLibrary = async (book: NewBook): Promise<string | null> => {
+    const alreadyInLibrary = book.isbn
+      ? books.some((b) => b.isbn === book.isbn)
+      : books.some((b) => b.title === book.title && b.author === book.author);
+    if (alreadyInLibrary) {
+      return "This book is already in your library.";
+    }
     try {
       const bookResult = await addBook(book);
       setBooks((currentBooks) => [...currentBooks, bookResult]);
+      return null;
     } catch (err) {
       if (err instanceof Error) {
-        setError(err.message);
+        return err.message;
       } else {
-        setError("Something went wrong when adding the book.");
+        return "Something went wrong when adding the book.";
       }
     }
   };
