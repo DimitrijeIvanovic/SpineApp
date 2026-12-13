@@ -4,9 +4,10 @@ import { Button, Text, View } from "react-native";
 interface SearchResultCardProps {
   result: OpenLibraryDoc;
   onAdd: () => void;
+  added: boolean;
 }
 
-const SearchResultCard = ({ result, onAdd }: SearchResultCardProps) => {
+const SearchResultCard = ({ result, onAdd, added }: SearchResultCardProps) => {
   const authors = result.author_name
     ? result.author_name.join(", ")
     : "Unknown author.";
@@ -14,7 +15,11 @@ const SearchResultCard = ({ result, onAdd }: SearchResultCardProps) => {
     <View>
       <Text>{result.title}</Text>
       <Text>{authors}</Text>
-      <Button title="+ Add" onPress={onAdd}></Button>
+      <Button
+        title={added ? "Added" : "+ Add"}
+        onPress={onAdd}
+        disabled={added}
+      ></Button>
     </View>
   );
 };

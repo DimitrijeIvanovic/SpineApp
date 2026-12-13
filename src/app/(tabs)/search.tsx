@@ -1,10 +1,15 @@
 import SearchResultCard from "@/components/SearchResultCard";
 import { BooksContext } from "@/context/BooksContext";
-import { type OpenLibraryDoc, searchBooks } from "@/services/openLibrary";
+import {
+  type OpenLibraryDoc,
+  searchBooks,
+  toNewBook,
+} from "@/services/openLibrary";
 import { Link } from "expo-router";
 import { useContext, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Button,
   FlatList,
   Text,
@@ -18,6 +23,7 @@ export default function Search() {
   const [results, setResults] = useState<OpenLibraryDoc[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [addedKeys, setAddedKeys] = useState<string[]>([]);
 
   const handleSearch = async () => {
     try {
@@ -38,6 +44,18 @@ export default function Search() {
       setLoading(false);
     }
   };
+
+  const handleAdd = async (result: OpenLibraryDoc) => {
+    const newBook = toNewBook(result);
+    const message = await addBookToLibrary(newBook);
+
+    if (message) {
+      Alert.alert("Could not add book", message);
+      return;
+    }
+
+    setAddedKeys((currentKeys) => [...currentKeys, result.key]);
+  };
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Link href={"/scan"}>Scan barcode</Link>
@@ -54,7 +72,11 @@ export default function Search() {
         data={results}
         keyExtractor={(item) => item.key}
         renderItem={({ item }) => (
-          <SearchResultCard result={item} onAdd={() => {}} />
+          <SearchResultCard
+            result={item}
+            onAdd={() => handleAdd(item)}
+            added={addedKeys.includes(item.key)}
+          />
         )}
       />
     </SafeAreaView>
