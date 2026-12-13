@@ -1,16 +1,48 @@
 import StarRating from "@/components/StarRating";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
-import { Rating } from "../../../../types/types";
+import { Alert, Button, TextInput, View } from "react-native";
+import { saveReview } from "../../../../supabase/reviews";
+import type { Rating } from "../../../../types/types";
 
 export default function WriteReview() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [score, setScore] = useState<Rating | null>(null);
+  const [text, setText] = useState<string>("");
+
+  const handleSave = async () => {
+    if (!score) {
+      Alert.alert("You haven't submitted a score yet.");
+      return;
+    }
+    if (text.trim() === "") {
+      Alert.alert("Review must have text.");
+      return;
+    }
+
+    try {
+      await saveReview(Number(id), score, text.trim());
+      router.back();
+    } catch (e) {
+      if (e instanceof Error) {
+        Alert.alert(e.message);
+      } else {
+        Alert.alert("Something went wrong, try again.");
+      }
+    }
+  };
 
   return (
     <View>
       <StarRating rating={score} onRate={setScore} />
+      <TextInput
+        multiline
+        value={text}
+        onChangeText={setText}
+        placeholder="Your review"
+        style={{ height: 120 }}
+      />
+      <Button title="Submit review" onPress={handleSave} />
     </View>
   );
 }
