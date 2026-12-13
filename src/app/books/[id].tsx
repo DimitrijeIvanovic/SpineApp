@@ -1,13 +1,14 @@
 import StatusPicker from "@/components/StatusPicker";
 import { BooksContext } from "@/context/BooksContext";
 import { Link, useLocalSearchParams } from "expo-router";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   Button,
   Image,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import type { BookStatus } from "../../../types/types";
@@ -17,6 +18,14 @@ export default function BookDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookId = Number(id);
   const book = books.find((b) => b.id === bookId);
+  const [pageInput, setPageInput] = useState<string>("");
+
+  useEffect(() => {
+    if (!book) {
+      return;
+    }
+    setPageInput(String(book.current_page));
+  }, [book?.current_page]);
 
   if (loading) {
     return <ActivityIndicator />;
@@ -25,6 +34,20 @@ export default function BookDetail() {
   if (!book) {
     return <Text>Book not found.</Text>;
   }
+
+  const handleSavePage = () => {
+    if (pageInput.trim() === "") {
+      Alert.alert("Please enter a page number");
+      return;
+    }
+
+    const page = Number(pageInput);
+    if (!Number.isInteger(page)) {
+      Alert.alert("Must be a valid number");
+      return;
+    }
+    savePage(page);
+  };
 
   const handleStatusChange = async (newBookStatus: BookStatus) => {
     await updateBookInLibrary(bookId, {
@@ -72,14 +95,14 @@ export default function BookDetail() {
         <Text>{book.current_page}</Text>
       )}
 
-      <Button
-        title="-"
-        onPress={() => savePage(book.current_page - 1)}
-      ></Button>
-      <Button
-        title="+"
-        onPress={() => savePage(book.current_page + 1)}
-      ></Button>
+      <Button title="-" onPress={() => savePage(book.current_page - 1)} />
+      <TextInput
+        value={pageInput}
+        onChangeText={setPageInput}
+        keyboardType="number-pad"
+      />
+      <Button title="+" onPress={() => savePage(book.current_page + 1)} />
+      <Button title="Save" onPress={handleSavePage}></Button>
       <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
         Write a review?
       </Link>

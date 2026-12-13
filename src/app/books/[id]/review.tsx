@@ -1,11 +1,16 @@
+import StarRating from "@/components/StarRating";
 import { useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { View } from "react-native";
+import { Rating } from "../../../../types/types";
 
 export default function WriteReview() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [score, setScore] = useState<Rating | null>(null);
+
   return (
     <View>
-      <Text>{id}</Text>
+      <StarRating rating={score} onRate={setScore} />
     </View>
   );
 }
