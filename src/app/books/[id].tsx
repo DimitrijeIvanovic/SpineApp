@@ -1,7 +1,8 @@
+import StarRating from "@/components/StarRating";
 import StatusPicker from "@/components/StatusPicker";
 import { BooksContext } from "@/context/BooksContext";
-import { Link, useLocalSearchParams } from "expo-router";
-import { useContext, useEffect, useState } from "react";
+import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -11,7 +12,8 @@ import {
   TextInput,
   View,
 } from "react-native";
-import type { BookStatus } from "../../../types/types";
+import { getReview } from "../../../supabase/reviews";
+import type { BookStatus, Review } from "../../../types/types";
 
 export default function BookDetail() {
   const { books, loading, updateBookInLibrary } = useContext(BooksContext);
@@ -19,6 +21,25 @@ export default function BookDetail() {
   const bookId = Number(id);
   const book = books.find((b) => b.id === bookId);
   const [pageInput, setPageInput] = useState<string>("");
+  const [review, setReview] = useState<Review | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      const loadReview = async () => {
+        try {
+          const reviewResult = await getReview(bookId);
+          setReview(reviewResult);
+        } catch (e) {
+          if (e instanceof Error) {
+            Alert.alert(e.message);
+          } else {
+            Alert.alert("Something went wrong, try again.");
+          }
+        }
+      };
+      loadReview();
+    }, [bookId]),
+  );
 
   useEffect(() => {
     if (!book) {
@@ -103,9 +124,19 @@ export default function BookDetail() {
       />
       <Button title="+" onPress={() => savePage(book.current_page + 1)} />
       <Button title="Save" onPress={handleSavePage}></Button>
-      <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
-        Write a review?
-      </Link>
+      {review ? (
+        <>
+          <StarRating rating={review.rating} onRate={() => {}} />
+          <Text>{review.text}</Text>
+          <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
+            Edit review
+          </Link>
+        </>
+      ) : (
+        <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
+          Write Review
+        </Link>
+      )}
     </View>
   );
 }
