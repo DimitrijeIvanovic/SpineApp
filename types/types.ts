@@ -29,4 +29,6 @@ export interface Settings {
   sorting: Sorting;
   reminder: boolean;
   timeOfDay: string;
+  favoriteBookIds: number[];
+  recentlyViewedIds: number[];
 }
