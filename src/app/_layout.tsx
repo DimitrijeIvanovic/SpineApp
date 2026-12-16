@@ -1,4 +1,5 @@
 import BooksProvider from "@/context/BooksContext";
+import { SettingsProvider } from "@/context/SettingsContext";
 import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator } from "react-native";
@@ -34,9 +35,11 @@ const RootNavigator = () => {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <BooksProvider>
-        <RootNavigator />
-      </BooksProvider>
+      <SettingsProvider>
+        <BooksProvider>
+          <RootNavigator />
+        </BooksProvider>
+      </SettingsProvider>
     </AuthProvider>
   );
 }
