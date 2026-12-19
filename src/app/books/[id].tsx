@@ -1,6 +1,7 @@
 import StarRating from "@/components/StarRating";
 import StatusPicker from "@/components/StatusPicker";
 import { BooksContext } from "@/context/BooksContext";
+import { SettingsContext } from "@/context/SettingsContext";
 import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useContext, useEffect, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   Alert,
   Button,
   Image,
+  Pressable,
   Text,
   TextInput,
   View,
@@ -17,6 +19,8 @@ import type { BookStatus, Review } from "../../../types/types";
 
 export default function BookDetail() {
   const { books, loading, updateBookInLibrary } = useContext(BooksContext);
+  const { settings, toggleFavorite, addRecentlyViewed } =
+    useContext(SettingsContext);
   const { id } = useLocalSearchParams<{ id: string }>();
   const bookId = Number(id);
   const book = books.find((b) => b.id === bookId);
@@ -40,6 +44,10 @@ export default function BookDetail() {
       loadReview();
     }, [bookId]),
   );
+
+  useEffect(() => {
+    addRecentlyViewed(bookId);
+  }, [bookId]);
 
   useEffect(() => {
     if (!book) {
@@ -89,6 +97,9 @@ export default function BookDetail() {
 
     await updateBookInLibrary(bookId, { current_page: newPage });
   };
+
+  const isFavorite: boolean = settings.favoriteBookIds.includes(bookId);
+
   return (
     <View>
       {book.cover_url ? (
@@ -103,6 +114,9 @@ export default function BookDetail() {
       )}
 
       <Text>Title: {book.title}</Text>
+      <Pressable onPress={() => toggleFavorite(bookId)}>
+        <Text>{isFavorite ? "♥" : "♡"}</Text>
+      </Pressable>
       <Text>Author: {book.author}</Text>
       <Text>Pages: {book.total_pages ?? "Unknown"}</Text>
       <Text>ISBN: {book.isbn ?? "Unknown"}</Text>
