@@ -6,14 +6,20 @@ import {
 import { createContext, ReactNode, useEffect, useState } from "react";
 import type { Settings } from "../../types/types";
 
+const MAX_RECENTLY_VIEWED = 5;
+
 interface ISettingsContext {
   settings: Settings;
   updateSettings: (partialSettings: Partial<Settings>) => void;
+  toggleFavorite: (bookId: number) => void;
+  addRecentlyViewed: (bookId: number) => void;
 }
 
 export const SettingsContext = createContext<ISettingsContext>({
   settings: DEFAULT_SETTINGS,
   updateSettings: () => {},
+  toggleFavorite: () => {},
+  addRecentlyViewed: () => {},
 });
 
 export const SettingsProvider = ({ children }: { children: ReactNode }) => {
@@ -49,11 +55,38 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     setSettings((current) => ({ ...current, ...partialSettings }));
   };
 
+  const toggleFavorite = (bookId: number) => {
+    let newFavorites: number[];
+    if (!settings.favoriteBookIds.includes(bookId)) {
+      newFavorites = [...settings.favoriteBookIds, bookId];
+    } else {
+      newFavorites = settings.favoriteBookIds.filter((id) => id !== bookId);
+    }
+    updateSettings({ favoriteBookIds: newFavorites });
+  };
+
+  const addRecentlyViewed = (bookId: number) => {
+    const withoutCurrentBook = settings.recentlyViewedIds.filter(
+      (id) => id !== bookId,
+    );
+
+    const newBookList: number[] = [bookId, ...withoutCurrentBook];
+
+    const limitedNewBookList: number[] = newBookList.slice(
+      0,
+      MAX_RECENTLY_VIEWED,
+    );
+
+    updateSettings({ recentlyViewedIds: limitedNewBookList });
+  };
+
   return (
     <SettingsContext.Provider
       value={{
         settings: settings,
         updateSettings: updateSettings,
+        toggleFavorite: toggleFavorite,
+        addRecentlyViewed: addRecentlyViewed,
       }}
     >
       {children}
