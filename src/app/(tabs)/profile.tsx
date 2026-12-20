@@ -1,7 +1,8 @@
+import ReminderTimePicker from "@/components/ReminderTimePicker";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import { useContext, useEffect, useState } from "react";
-import { Alert, Button, Text, TextInput } from "react-native";
+import { Alert, Button, Switch, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthContext } from "../../context/AuthContext";
 
@@ -52,6 +53,17 @@ export default function Profile() {
   return (
     <SafeAreaView>
       <Button title="Sign Out" onPress={signOut} />
+      <Text>Daily reminder</Text>
+      <Switch
+        value={settings.reminder}
+        onValueChange={(enabled) => updateSettings({ reminder: enabled })}
+      />
+      {settings.reminder && (
+        <ReminderTimePicker
+          currentTime={settings.timeOfDay}
+          onChange={(time) => updateSettings({ timeOfDay: time })}
+        />
+      )}
       <Text>
         {readThisYearCount} / {settings.readingGoal} books read in {currentYear}
       </Text>
