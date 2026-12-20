@@ -58,6 +58,7 @@ export default function Scan() {
       Alert.alert("Could not add book", message);
       return;
     }
+    setAdded(true);
   };
 
   if (!permission) {
