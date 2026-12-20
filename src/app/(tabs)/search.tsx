@@ -5,7 +5,7 @@ import {
   searchBooks,
   toNewBook,
 } from "@/services/openLibrary";
-import { Link } from "expo-router";
+import { router } from "expo-router";
 import { useContext, useState } from "react";
 import {
   ActivityIndicator,
@@ -58,7 +58,10 @@ export default function Search() {
   };
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Link href={"/scan"}>Scan barcode</Link>
+      <Button
+        title="Scan barcode"
+        onPress={() => router.push({ pathname: "/scan" })}
+      />
       <TextInput
         onChangeText={setSearch}
         onSubmitEditing={handleSearch}
