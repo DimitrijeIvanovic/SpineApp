@@ -2,6 +2,7 @@ import StarRating from "@/components/StarRating";
 import StatusPicker from "@/components/StatusPicker";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
+import * as ImagePicker from "expo-image-picker";
 import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useContext, useEffect, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import {
   View,
 } from "react-native";
 import { getReview } from "../../../supabase/reviews";
+import { uploadCover } from "../../../supabase/storage";
 import type { BookStatus, Review } from "../../../types/types";
 
 export default function BookDetail() {
@@ -26,6 +28,7 @@ export default function BookDetail() {
   const book = books.find((b) => b.id === bookId);
   const [pageInput, setPageInput] = useState<string>("");
   const [review, setReview] = useState<Review | null>(null);
+  const [uploading, setUploading] = useState<boolean>(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -100,6 +103,34 @@ export default function BookDetail() {
 
   const isFavorite: boolean = settings.favoriteBookIds.includes(bookId);
 
+  const handleChangeCover = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [2, 3],
+      quality: 0.7,
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    const uri = result.assets[0].uri;
+    setUploading(true);
+    try {
+      const coverUrl = await uploadCover(bookId, uri);
+      await updateBookInLibrary(bookId, { cover_url: coverUrl });
+    } catch (e) {
+      if (e instanceof Error) {
+        Alert.alert(e.message);
+      } else {
+        Alert.alert("Something went wrong, please try again.");
+      }
+    } finally {
+      setUploading(false);
+    }
+  };
+
   return (
     <View>
       {book.cover_url ? (
@@ -112,6 +143,13 @@ export default function BookDetail() {
           <Text>No Cover</Text>
         </View>
       )}
+
+      <Button
+        title="Change cover"
+        onPress={handleChangeCover}
+        disabled={uploading}
+      />
+      {uploading && <ActivityIndicator />}
 
       <Text>Title: {book.title}</Text>
       <Pressable onPress={() => toggleFavorite(bookId)}>
