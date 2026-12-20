@@ -1,9 +1,12 @@
+import BookCard from "@/components/BookCard";
 import ReminderTimePicker from "@/components/ReminderTimePicker";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
+import { router } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { Alert, Button, Switch, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import type { Book } from "../../../types/types";
 import { AuthContext } from "../../context/AuthContext";
 
 export default function Profile() {
@@ -50,20 +53,12 @@ export default function Profile() {
 
   const readThisYearCount = booksReadThisYear.length;
 
+  const recentlyViewedBooks = settings.recentlyViewedIds
+    .map((id) => books.find((b) => b.id === id))
+    .filter((book): book is Book => book !== undefined);
+
   return (
     <SafeAreaView>
-      <Button title="Sign Out" onPress={signOut} />
-      <Text>Daily reminder</Text>
-      <Switch
-        value={settings.reminder}
-        onValueChange={(enabled) => updateSettings({ reminder: enabled })}
-      />
-      {settings.reminder && (
-        <ReminderTimePicker
-          currentTime={settings.timeOfDay}
-          onChange={(time) => updateSettings({ timeOfDay: time })}
-        />
-      )}
       <Text>
         {readThisYearCount} / {settings.readingGoal} books read in {currentYear}
       </Text>
@@ -76,6 +71,35 @@ export default function Profile() {
       />
       <Button title="+" onPress={() => saveGoal(settings.readingGoal + 1)} />
       <Button title="Save" onPress={handleSaveGoal} />
+
+      <Text>Recently viewed</Text>
+      {recentlyViewedBooks.length === 0 ? (
+        <Text>No books viewed yet</Text>
+      ) : (
+        recentlyViewedBooks.map((book) => (
+          <BookCard
+            key={book.id}
+            book={book}
+            onPress={() =>
+              router.push({ pathname: "/books/[id]", params: { id: book.id } })
+            }
+          />
+        ))
+      )}
+
+      <Text>Daily reminder</Text>
+      <Switch
+        value={settings.reminder}
+        onValueChange={(enabled) => updateSettings({ reminder: enabled })}
+      />
+      {settings.reminder && (
+        <ReminderTimePicker
+          currentTime={settings.timeOfDay}
+          onChange={(time) => updateSettings({ timeOfDay: time })}
+        />
+      )}
+
+      <Button title="Sign Out" onPress={signOut} />
     </SafeAreaView>
   );
 }
