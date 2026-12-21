@@ -22,6 +22,10 @@ export async function searchBooks(query: string): Promise<OpenLibraryDoc[]> {
   return data.docs;
 }
 
+export function getCoverUrl(coverId: number): string {
+  return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
+}
+
 export function toNewBook(
   doc: OpenLibraryDoc,
   status: BookStatus = "to_read",
@@ -30,9 +34,7 @@ export function toNewBook(
     title: doc.title,
     author: doc.author_name ? doc.author_name.join(", ") : "Unknown author",
     isbn: doc.isbn ? doc.isbn[0] : null,
-    cover_url: doc.cover_i
-      ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
-      : null,
+    cover_url: doc.cover_i ? getCoverUrl(doc.cover_i) : null,
     total_pages: doc.number_of_pages_median ? doc.number_of_pages_median : null,
     current_page: 0,
     status,

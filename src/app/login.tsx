@@ -25,7 +25,7 @@ const Login = () => {
     <View style={styles.container}>
       <TextInput
         style={styles.input}
-        placeholder="E-mailadres"
+        placeholder="E-mail"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
@@ -33,14 +33,14 @@ const Login = () => {
       />
       <TextInput
         style={styles.input}
-        placeholder="Wachtwoord (minstens 6 tekens)"
+        placeholder="Password (at least 6 characters)"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
       />
       {error && <Text style={styles.error}>{error}</Text>}
-      <Button title="Inloggen" onPress={onSignIn} disabled={busy} />
-      <Button title="Registreren" onPress={onSignUp} disabled={busy} />
+      <Button title="Sign in" onPress={onSignIn} disabled={busy} />
+      <Button title="Sign up" onPress={onSignUp} disabled={busy} />
     </View>
   );
 };

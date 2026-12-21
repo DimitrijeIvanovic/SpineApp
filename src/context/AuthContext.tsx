@@ -44,8 +44,7 @@ const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signUp = async (email: string, password: string) => {
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) return error.message;
-    if (!data.session)
-      return "Bevestig eerst je e-mailadres via de mail die je kreeg.";
+    if (!data.session) return "Please confirm your email first.";
     return null;
   };
 
