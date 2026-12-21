@@ -7,6 +7,7 @@ import {
 } from "react";
 import {
   addBook,
+  deleteBook,
   getBooks,
   updateBook,
   type BookChanges,
@@ -21,7 +22,11 @@ interface IBooksContext {
   error: string | null;
   reload: () => void;
   addBookToLibrary: (book: NewBook) => Promise<string | null>;
-  updateBookInLibrary: (id: number, changes: BookChanges) => Promise<void>;
+  updateBookInLibrary: (
+    id: number,
+    changes: BookChanges,
+  ) => Promise<string | null>;
+  deleteBookFromLibrary: (id: number) => Promise<string | null>;
 }
 
 export const BooksContext = createContext<IBooksContext>({
@@ -30,7 +35,8 @@ export const BooksContext = createContext<IBooksContext>({
   error: null,
   reload: () => {},
   addBookToLibrary: async () => null,
-  updateBookInLibrary: async () => {},
+  updateBookInLibrary: async () => null,
+  deleteBookFromLibrary: async () => null,
 });
 
 const BooksProvider = ({ children }: { children: ReactNode }) => {
@@ -97,17 +103,35 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const updateBookInLibrary = async (id: number, changes: BookChanges) => {
+  const updateBookInLibrary = async (
+    id: number,
+    changes: BookChanges,
+  ): Promise<string | null> => {
     try {
       const bookResult = await updateBook(id, changes);
       setBooks((currentBooks) =>
         currentBooks.map((b) => (b.id === bookResult.id ? bookResult : b)),
       );
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
+      return null;
+    } catch (e) {
+      if (e instanceof Error) {
+        return e.message;
       } else {
-        setError("Something went wrong when updating the book.");
+        return "Something went wrong when updating the book.";
+      }
+    }
+  };
+
+  const deleteBookFromLibrary = async (id: number): Promise<string | null> => {
+    try {
+      await deleteBook(id);
+      setBooks((currentBooks) => currentBooks.filter((book) => book.id !== id));
+      return null;
+    } catch (e) {
+      if (e instanceof Error) {
+        return e.message;
+      } else {
+        return "Something went wrong when deleting the book.";
       }
     }
   };
@@ -119,8 +143,9 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
         loading: loading,
         error: error,
         reload: reload,
-        addBookToLibrary: addBookToLibrary,
-        updateBookInLibrary: updateBookInLibrary,
+        addBookToLibrary,
+        updateBookInLibrary,
+        deleteBookFromLibrary,
       }}
     >
       {children}

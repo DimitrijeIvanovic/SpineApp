@@ -3,7 +3,12 @@ import StatusPicker from "@/components/StatusPicker";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import * as ImagePicker from "expo-image-picker";
-import { Link, useFocusEffect, useLocalSearchParams } from "expo-router";
+import {
+  Link,
+  router,
+  useFocusEffect,
+  useLocalSearchParams,
+} from "expo-router";
 import { useCallback, useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -20,7 +25,8 @@ import { uploadCover } from "../../../supabase/storage";
 import type { BookStatus, Review } from "../../../types/types";
 
 export default function BookDetail() {
-  const { books, loading, updateBookInLibrary } = useContext(BooksContext);
+  const { books, loading, updateBookInLibrary, deleteBookFromLibrary } =
+    useContext(BooksContext);
   const { settings, toggleFavorite, addRecentlyViewed } =
     useContext(SettingsContext);
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -82,10 +88,14 @@ export default function BookDetail() {
   };
 
   const handleStatusChange = async (newBookStatus: BookStatus) => {
-    await updateBookInLibrary(bookId, {
+    const message = await updateBookInLibrary(bookId, {
       status: newBookStatus,
       finished_at: newBookStatus === "read" ? new Date().toISOString() : null,
     });
+
+    if (message) {
+      Alert.alert(message);
+    }
   };
 
   const savePage = async (newPage: number) => {
@@ -98,7 +108,12 @@ export default function BookDetail() {
       return;
     }
 
-    await updateBookInLibrary(bookId, { current_page: newPage });
+    const message = await updateBookInLibrary(bookId, {
+      current_page: newPage,
+    });
+    if (message) {
+      Alert.alert(message);
+    }
   };
 
   const isFavorite: boolean = settings.favoriteBookIds.includes(bookId);
@@ -119,7 +134,13 @@ export default function BookDetail() {
     setUploading(true);
     try {
       const coverUrl = await uploadCover(bookId, uri);
-      await updateBookInLibrary(bookId, { cover_url: coverUrl });
+      const message = await updateBookInLibrary(bookId, {
+        cover_url: coverUrl,
+      });
+
+      if (message) {
+        Alert.alert(message);
+      }
     } catch (e) {
       if (e instanceof Error) {
         Alert.alert(e.message);
@@ -129,6 +150,26 @@ export default function BookDetail() {
     } finally {
       setUploading(false);
     }
+  };
+
+  const confirmDelete = async () => {
+    const message = await deleteBookFromLibrary(bookId);
+    if (message) {
+      Alert.alert(message);
+      return;
+    }
+    router.back();
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      "Delete book",
+      `Are you sure you want to delete "${book.title}"?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: confirmDelete },
+      ],
+    );
   };
 
   return (
@@ -189,6 +230,8 @@ export default function BookDetail() {
           Write Review
         </Link>
       )}
+
+      <Button title="Delete book" onPress={handleDelete}></Button>
     </View>
   );
 }
