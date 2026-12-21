@@ -12,6 +12,8 @@ import { Alert, Button, FlatList, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { StatusFilterValue } from "../../../types/types";
 
+const PRINT_CANCELLED_MESSAGE = "Printing did not complete";
+
 export default function Library() {
   const { books } = useContext(BooksContext);
   const { settings, updateSettings } = useContext(SettingsContext);
@@ -48,6 +50,9 @@ export default function Library() {
       await Print.printAsync({ html });
     } catch (e) {
       if (e instanceof Error) {
+        if (e.message.includes(PRINT_CANCELLED_MESSAGE)) {
+          return;
+        }
         Alert.alert(e.message);
       } else {
         Alert.alert("Something went wrong, please try again.");
