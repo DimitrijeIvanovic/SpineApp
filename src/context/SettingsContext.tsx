@@ -1,4 +1,8 @@
 import {
+  cancelReminder,
+  scheduleDailyReminder,
+} from "@/services/notifications";
+import {
   DEFAULT_SETTINGS,
   loadSettings,
   saveSettings,
@@ -50,6 +54,17 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     }
     saveSettings(settings).catch((e) => console.error(e.message));
   }, [settings, loaded]);
+
+  useEffect(() => {
+    if (!loaded) {
+      return;
+    }
+    if (settings.reminder) {
+      scheduleDailyReminder(settings.timeOfDay).catch(console.error);
+    } else {
+      cancelReminder().catch(console.error);
+    }
+  }, [settings.reminder, settings.timeOfDay, loaded]);
 
   const updateSettings = (partialSettings: Partial<Settings>) => {
     setSettings((current) => ({ ...current, ...partialSettings }));

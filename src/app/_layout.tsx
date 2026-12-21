@@ -1,10 +1,20 @@
 import BooksProvider from "@/context/BooksContext";
 import { SettingsProvider } from "@/context/SettingsContext";
+import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator } from "react-native";
 import "../../global.css";
 import AuthProvider, { AuthContext } from "../context/AuthContext";
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
 
 const RootNavigator = () => {
   const { loading, session } = useContext(AuthContext);

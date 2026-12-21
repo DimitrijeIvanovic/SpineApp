@@ -2,6 +2,7 @@ import BookCard from "@/components/BookCard";
 import ReminderTimePicker from "@/components/ReminderTimePicker";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
+import { requestNotificationPermission } from "@/services/notifications";
 import { router } from "expo-router";
 import { useContext, useEffect, useState } from "react";
 import { Alert, Button, Switch, Text, TextInput } from "react-native";
@@ -40,6 +41,24 @@ export default function Profile() {
     }
 
     saveGoal(goal);
+  };
+
+  const handleReminderToggle = async (enabled: boolean) => {
+    if (!enabled) {
+      updateSettings({ reminder: false });
+      return;
+    }
+
+    const granted = await requestNotificationPermission();
+
+    if (!granted) {
+      Alert.alert(
+        "Notifications are disabled. Enable them in Settings to get reminders.",
+      );
+      return;
+    }
+
+    updateSettings({ reminder: true });
   };
 
   const currentYear = new Date().getFullYear();
@@ -88,10 +107,7 @@ export default function Profile() {
       )}
 
       <Text>Daily reminder</Text>
-      <Switch
-        value={settings.reminder}
-        onValueChange={(enabled) => updateSettings({ reminder: enabled })}
-      />
+      <Switch value={settings.reminder} onValueChange={handleReminderToggle} />
       {settings.reminder && (
         <ReminderTimePicker
           currentTime={settings.timeOfDay}
