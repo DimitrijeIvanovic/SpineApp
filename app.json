@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "BookTrackerProject",
-    "slug": "BookTrackerProject",
+    "name": "SpineApp",
+    "slug": "SpineApp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -33,6 +33,23 @@
           "imageWidth": 76
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SpineApp needs access to your photos so you can choose a custom book cover.",
+          "colors": {
+            "cropToolbarColor": "#000000"
+          }
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "SpineApp uses the camera to scan book barcodes.",
+          "barcodeScannerEnabled": true
+        }
+      ],
+      "expo-notifications",
       "expo-image",
       "expo-status-bar",
       "expo-web-browser"

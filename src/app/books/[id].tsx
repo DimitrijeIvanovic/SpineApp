@@ -6,6 +6,7 @@ import * as ImagePicker from "expo-image-picker";
 import {
   Link,
   router,
+  Stack,
   useFocusEffect,
   useLocalSearchParams,
 } from "expo-router";
@@ -24,7 +25,7 @@ import { getReview } from "../../../supabase/reviews";
 import { uploadCover } from "../../../supabase/storage";
 import type { BookStatus, Review } from "../../../types/types";
 
-export default function BookDetail() {
+const BookDetail = () => {
   const { books, loading, updateBookInLibrary, deleteBookFromLibrary } =
     useContext(BooksContext);
   const { settings, toggleFavorite, addRecentlyViewed } =
@@ -174,11 +175,12 @@ export default function BookDetail() {
 
   return (
     <View>
+      <Stack.Screen options={{ title: book.title }} />
       {book.cover_url ? (
         <Image
           source={{ uri: book.cover_url }}
           style={{ height: 180, width: 120 }}
-        ></Image>
+        />
       ) : (
         <View style={{ height: 180, width: 120, backgroundColor: "gray" }}>
           <Text>No Cover</Text>
@@ -216,7 +218,7 @@ export default function BookDetail() {
         keyboardType="number-pad"
       />
       <Button title="+" onPress={() => savePage(book.current_page + 1)} />
-      <Button title="Save" onPress={handleSavePage}></Button>
+      <Button title="Save" onPress={handleSavePage} />
       {review ? (
         <>
           <StarRating rating={review.rating} onRate={() => {}} />
@@ -227,11 +229,13 @@ export default function BookDetail() {
         </>
       ) : (
         <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
-          Write Review
+          Write review
         </Link>
       )}
 
-      <Button title="Delete book" onPress={handleDelete}></Button>
+      <Button title="Delete book" onPress={handleDelete} />
     </View>
   );
-}
+};
+
+export default BookDetail;

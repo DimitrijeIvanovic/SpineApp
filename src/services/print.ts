@@ -1,6 +1,6 @@
 import type { Book, BookStatus } from "../../types/types";
 
-const STATUS_LABELS: Record<BookStatus, string> = {
+export const STATUS_LABELS: Record<BookStatus, string> = {
   to_read: "To read",
   reading: "Reading",
   read: "Read",

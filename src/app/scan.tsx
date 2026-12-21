@@ -9,7 +9,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import { useContext, useState } from "react";
 import { ActivityIndicator, Alert, Button, Text, View } from "react-native";
 
-export default function Scan() {
+const Scan = () => {
   const [permission, requestPermission] = useCameraPermissions();
   const { addBookToLibrary } = useContext(BooksContext);
   const [scanned, setScanned] = useState<boolean>(false);
@@ -33,7 +33,7 @@ export default function Scan() {
       if (e instanceof Error) {
         setError(e.message);
       } else {
-        setError("Something went wrong, try again please!");
+        setError("Something went wrong, please try again.");
       }
     } finally {
       setLoading(false);
@@ -102,4 +102,6 @@ export default function Scan() {
       )}
     </View>
   );
-}
+};
+
+export default Scan;

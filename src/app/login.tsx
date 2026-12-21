@@ -1,6 +1,6 @@
+import { AuthContext } from "@/context/AuthContext";
 import { useContext, useState } from "react";
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
-import { AuthContext } from "../context/AuthContext";
 
 const Login = () => {
   const { signIn, signUp } = useContext(AuthContext);

@@ -11,11 +11,11 @@ const StatusFilter = ({ currentChoice, onChange }: StatusFilterProps) => {
     <View>
       <Button
         title="All"
-        onPress={(e) => onChange("all")}
+        onPress={() => onChange("all")}
         disabled={currentChoice === "all"}
       />
       <Button
-        title="To Read"
+        title="To read"
         onPress={() => onChange("to_read")}
         disabled={currentChoice === "to_read"}
       />

@@ -1,3 +1,4 @@
+import AuthProvider, { AuthContext } from "@/context/AuthContext";
 import BooksProvider from "@/context/BooksContext";
 import { SettingsProvider } from "@/context/SettingsContext";
 import * as Notifications from "expo-notifications";
@@ -5,7 +6,6 @@ import { Stack } from "expo-router";
 import { useContext } from "react";
 import { ActivityIndicator } from "react-native";
 import "../../global.css";
-import AuthProvider, { AuthContext } from "../context/AuthContext";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -31,7 +31,7 @@ const RootNavigator = () => {
 
       <Stack.Protected guard={session !== null}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="books/[id]" options={{ title: "BookName" }} />
+        <Stack.Screen name="books/[id]" options={{ title: "Book" }} />
         <Stack.Screen
           name="scan"
           options={{ presentation: "modal", title: "Scan" }}
@@ -42,7 +42,7 @@ const RootNavigator = () => {
   );
 };
 
-export default function RootLayout() {
+const RootLayout = () => {
   return (
     <AuthProvider>
       <SettingsProvider>
@@ -52,4 +52,6 @@ export default function RootLayout() {
       </SettingsProvider>
     </AuthProvider>
   );
-}
+};
+
+export default RootLayout;

@@ -1,3 +1,4 @@
+import { STATUS_LABELS } from "@/services/print";
 import { Pressable, Text } from "react-native";
 import type { Book } from "../../types/types";
 
@@ -11,7 +12,7 @@ const BookCard = ({ book, onPress }: BookCardProps) => {
     <Pressable onPress={onPress}>
       <Text>{book.title}</Text>
       <Text>{book.author}</Text>
-      <Text>{book.status}</Text>
+      <Text>{STATUS_LABELS[book.status]}</Text>
     </Pressable>
   );
 };

@@ -7,7 +7,7 @@ import {
   loadSettings,
   saveSettings,
 } from "@/services/storage";
-import { createContext, ReactNode, useEffect, useState } from "react";
+import { createContext, type ReactNode, useEffect, useState } from "react";
 import type { Settings } from "../../types/types";
 
 const MAX_RECENTLY_VIEWED = 5;
@@ -39,7 +39,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
         if (e instanceof Error) {
           console.error(e.message);
         } else {
-          console.log("Something went wrong when loading the settings.");
+          console.error("Something went wrong when loading the settings.");
         }
       } finally {
         setLoaded(true);
@@ -49,7 +49,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (loaded === false) {
+    if (!loaded) {
       return;
     }
     saveSettings(settings).catch((e) => console.error(e.message));

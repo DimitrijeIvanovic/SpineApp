@@ -62,9 +62,9 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
         const booksResult = await getBooks();
         if (cancel) return;
         setBooks(booksResult);
-      } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
+      } catch (e) {
+        if (e instanceof Error) {
+          setError(e.message);
         } else {
           setError("Something went wrong when loading the books.");
         }
@@ -94,9 +94,9 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
       const bookResult = await addBook(book);
       setBooks((currentBooks) => [...currentBooks, bookResult]);
       return null;
-    } catch (err) {
-      if (err instanceof Error) {
-        return err.message;
+    } catch (e) {
+      if (e instanceof Error) {
+        return e.message;
       } else {
         return "Something went wrong when adding the book.";
       }
@@ -139,10 +139,10 @@ const BooksProvider = ({ children }: { children: ReactNode }) => {
   return (
     <BooksContext.Provider
       value={{
-        books: books,
-        loading: loading,
-        error: error,
-        reload: reload,
+        books,
+        loading,
+        error,
+        reload,
         addBookToLibrary,
         updateBookInLibrary,
         deleteBookFromLibrary,

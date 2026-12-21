@@ -1,5 +1,5 @@
 import { Button, View } from "react-native";
-import { Sorting } from "../../types/types";
+import type { Sorting } from "../../types/types";
 
 interface SortPickerProps {
   currentSorting: Sorting;

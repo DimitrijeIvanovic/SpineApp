@@ -14,8 +14,8 @@ import type { StatusFilterValue } from "../../../types/types";
 
 const PRINT_CANCELLED_MESSAGE = "Printing did not complete";
 
-export default function Library() {
-  const { books } = useContext(BooksContext);
+const Library = () => {
+  const { books, loading, error, reload } = useContext(BooksContext);
   const { settings, updateSettings } = useContext(SettingsContext);
   const [filter, setFilter] = useState<StatusFilterValue>("all");
 
@@ -69,6 +69,8 @@ export default function Library() {
         onChange={(newSort) => updateSettings({ sorting: newSort })}
       />
       <Button title="Print list" onPress={handlePrint} />
+
+      {error && <Text>{error}</Text>}
       <FlatList
         data={sortedBooks}
         renderItem={({ item }) => (
@@ -81,7 +83,11 @@ export default function Library() {
         )}
         keyExtractor={(item) => item.id.toString()}
         ListEmptyComponent={ListEmptyComponent}
+        refreshing={loading}
+        onRefresh={reload}
       />
     </SafeAreaView>
   );
-}
+};
+
+export default Library;

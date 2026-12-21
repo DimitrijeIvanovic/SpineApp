@@ -1,5 +1,6 @@
 import BookCard from "@/components/BookCard";
 import ReminderTimePicker from "@/components/ReminderTimePicker";
+import { AuthContext } from "@/context/AuthContext";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import { requestNotificationPermission } from "@/services/notifications";
@@ -8,9 +9,8 @@ import { useContext, useEffect, useState } from "react";
 import { Alert, Button, Switch, Text, TextInput } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Book } from "../../../types/types";
-import { AuthContext } from "../../context/AuthContext";
 
-export default function Profile() {
+const Profile = () => {
   const { signOut } = useContext(AuthContext);
   const { books } = useContext(BooksContext);
   const { settings, updateSettings } = useContext(SettingsContext);
@@ -115,7 +115,9 @@ export default function Profile() {
         />
       )}
 
-      <Button title="Sign Out" onPress={signOut} />
+      <Button title="Sign out" onPress={signOut} />
     </SafeAreaView>
   );
-}
+};
+
+export default Profile;

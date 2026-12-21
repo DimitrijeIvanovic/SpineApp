@@ -11,7 +11,7 @@ import {
 import { getReview, saveReview } from "../../../../supabase/reviews";
 import type { Rating } from "../../../../types/types";
 
-export default function WriteReview() {
+const WriteReview = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [score, setScore] = useState<Rating | null>(null);
   const [text, setText] = useState<string>("");
@@ -79,4 +79,6 @@ export default function WriteReview() {
       />
     </View>
   );
-}
+};
+
+export default WriteReview;

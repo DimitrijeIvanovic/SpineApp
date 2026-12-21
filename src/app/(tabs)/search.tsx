@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function Search() {
+const Search = () => {
   const { addBookToLibrary } = useContext(BooksContext);
   const [search, setSearch] = useState<string>("");
   const [results, setResults] = useState<OpenLibraryDoc[]>([]);
@@ -26,10 +26,11 @@ export default function Search() {
   const [addedKeys, setAddedKeys] = useState<string[]>([]);
 
   const handleSearch = async () => {
+    if (search.trim() === "") {
+      return;
+    }
+
     try {
-      if (search.trim() === "") {
-        return;
-      }
       setLoading(true);
       setError(null);
       const result = await searchBooks(search);
@@ -56,6 +57,7 @@ export default function Search() {
 
     setAddedKeys((currentKeys) => [...currentKeys, result.key]);
   };
+
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Button
@@ -68,7 +70,7 @@ export default function Search() {
         value={search}
         placeholder="Title, author or ISBN"
       />
-      <Button title="Search Books" onPress={handleSearch}></Button>
+      <Button title="Search books" onPress={handleSearch} />
       {loading && <ActivityIndicator />}
       {error && <Text>{error}</Text>}
       <FlatList
@@ -84,4 +86,6 @@ export default function Search() {
       />
     </SafeAreaView>
   );
-}
+};
+
+export default Search;

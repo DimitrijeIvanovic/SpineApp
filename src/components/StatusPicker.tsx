@@ -10,7 +10,7 @@ const StatusPicker = ({ currentStatus, onChange }: StatusPickerProps) => {
   return (
     <View>
       <Button
-        title="To Read"
+        title="To read"
         onPress={() => onChange("to_read")}
         disabled={currentStatus === "to_read"}
       />
