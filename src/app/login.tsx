@@ -1,6 +1,8 @@
+import AppButton from "@/components/AppButton";
+import { COLORS } from "@/constants/colors";
 import { AuthContext } from "@/context/AuthContext";
 import { useContext, useState } from "react";
-import { Button, StyleSheet, Text, TextInput, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 
 const Login = () => {
   const { signIn, signUp } = useContext(AuthContext);
@@ -22,45 +24,48 @@ const Login = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        placeholder="E-mail"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password (at least 6 characters)"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-      {error && <Text style={styles.error}>{error}</Text>}
-      <Button title="Sign in" onPress={onSignIn} disabled={busy} />
-      <Button title="Sign up" onPress={onSignUp} disabled={busy} />
+    <View className="flex-1 justify-center bg-paper px-6">
+      <Text className="text-center text-4xl font-bold text-accent">
+        SpineApp
+      </Text>
+      <Text className="mb-10 mt-1 text-center text-base text-muted">
+        Your personal reading tracker
+      </Text>
+
+      <View className="gap-3">
+        <TextInput
+          className="rounded-xl border border-line bg-card h-12 px-4 text-[16px] text-ink"
+          placeholderTextColor={COLORS.muted}
+          placeholder="E-mail"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+        />
+        <TextInput
+          className="rounded-xl border border-line bg-card h-12 px-4 text-[16px] text-ink"
+          placeholderTextColor={COLORS.muted}
+          placeholder="Password (at least 6 characters)"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry
+        />
+        {error && <Text className="text-danger">{error}</Text>}
+        <AppButton
+          title="Sign in"
+          className="mt-2"
+          onPress={onSignIn}
+          disabled={busy}
+        />
+        <AppButton
+          title="Sign up"
+          variant="secondary"
+          onPress={onSignUp}
+          disabled={busy}
+        />
+      </View>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    padding: 24,
-    gap: 12,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    padding: 12,
-  },
-  error: {
-    color: "red",
-  },
-});
 
 export default Login;

@@ -1,4 +1,5 @@
-import { Button, View } from "react-native";
+import AppButton from "@/components/AppButton";
+import { Text, View } from "react-native";
 import type { Sorting } from "../../types/types";
 
 interface SortPickerProps {
@@ -8,24 +9,33 @@ interface SortPickerProps {
 
 const SortPicker = ({ currentSorting, onChange }: SortPickerProps) => {
   return (
-    <View>
-      <Button
+    <View className="mb-3 flex-row flex-wrap items-center gap-2">
+      <Text className="text-sm text-muted">Sort by</Text>
+      <AppButton
         title="Newest"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("added_at")}
         disabled={currentSorting === "added_at"}
       />
-      <Button
+      <AppButton
         title="Title"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("title")}
         disabled={currentSorting === "title"}
       />
-      <Button
+      <AppButton
         title="Author"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("author")}
         disabled={currentSorting === "author"}
       />
-      <Button
+      <AppButton
         title="Pages"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("total_pages")}
         disabled={currentSorting === "total_pages"}
       />

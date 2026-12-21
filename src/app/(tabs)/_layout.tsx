@@ -1,8 +1,9 @@
+import { COLORS } from "@/constants/colors";
 import { NativeTabs } from "expo-router/native-tabs";
 
 const TabLayout = () => {
   return (
-    <NativeTabs>
+    <NativeTabs tintColor={COLORS.accent}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

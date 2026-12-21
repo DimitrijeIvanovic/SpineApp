@@ -1,10 +1,13 @@
+import AppButton from "@/components/AppButton";
 import StarRating from "@/components/StarRating";
+import { COLORS } from "@/constants/colors";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Button,
+  ScrollView,
+  Text,
   TextInput,
   View,
 } from "react-native";
@@ -63,21 +66,31 @@ const WriteReview = () => {
   };
 
   return (
-    <View>
-      {loading && <ActivityIndicator />}
-      <StarRating rating={score} onRate={setScore} />
+    <ScrollView
+      className="flex-1 bg-paper"
+      contentContainerClassName="gap-4 p-4"
+      automaticallyAdjustKeyboardInsets
+    >
+      {loading && <ActivityIndicator color={COLORS.accent} />}
+      <View className="items-center gap-2 rounded-2xl bg-card p-4 shadow-sm">
+        <Text className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Your rating
+        </Text>
+        <StarRating rating={score} onRate={setScore} />
+      </View>
       <TextInput
+        className="h-40 rounded-2xl border border-line bg-card p-4 text-base text-ink"
+        placeholderTextColor={COLORS.muted}
         multiline
         value={text}
         onChangeText={setText}
         placeholder="Your review"
-        style={{ height: 120 }}
       />
-      <Button
+      <AppButton
         title={hasReview ? "Update review" : "Submit review"}
         onPress={handleSave}
       />
-    </View>
+    </ScrollView>
   );
 };
 

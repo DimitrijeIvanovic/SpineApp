@@ -1,4 +1,6 @@
+import AppButton from "@/components/AppButton";
 import SearchResultCard from "@/components/SearchResultCard";
+import { COLORS } from "@/constants/colors";
 import { BooksContext } from "@/context/BooksContext";
 import {
   type OpenLibraryDoc,
@@ -7,7 +9,7 @@ import {
 } from "@/services/openLibrary";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { useContext, useState } from "react";
-import { ActivityIndicator, Alert, Button, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Text, View } from "react-native";
 
 const Scan = () => {
   const [permission, requestPermission] = useCameraPermissions();
@@ -62,19 +64,25 @@ const Scan = () => {
   };
 
   if (!permission) {
-    return <ActivityIndicator />;
+    return (
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={COLORS.accent} />
+      </View>
+    );
   }
 
   if (!permission.granted) {
     return (
-      <View>
+      <View className="flex-1 justify-center gap-4 bg-paper p-6">
         {permission.canAskAgain ? (
           <>
-            <Text>You need the camera if you want to scan barcodes!</Text>
-            <Button title="Allow camera" onPress={requestPermission} />
+            <Text className="text-center text-base text-ink">
+              You need the camera if you want to scan barcodes!
+            </Text>
+            <AppButton title="Allow camera" onPress={requestPermission} />
           </>
         ) : (
-          <Text>
+          <Text className="text-center text-base text-ink">
             Camera permission has been denied, turn it on in settings to enable
             it!
           </Text>
@@ -84,21 +92,30 @@ const Scan = () => {
   }
 
   return (
-    <View>
-      <CameraView
-        style={{ height: 300 }}
-        facing="back"
-        barcodeScannerSettings={{ barcodeTypes: ["ean13"] }}
-        onBarcodeScanned={!scanned ? handleBarcodeScanned : undefined}
-      />
+    <View className="flex-1 gap-4 bg-paper p-4">
+      <View className="overflow-hidden rounded-2xl">
+        <CameraView
+          style={{ height: 300 }}
+          facing="back"
+          barcodeScannerSettings={{ barcodeTypes: ["ean13"] }}
+          onBarcodeScanned={!scanned ? handleBarcodeScanned : undefined}
+        />
+      </View>
+      <Text className="text-center text-sm text-muted">
+        Point the camera at the barcode on the back of a book.
+      </Text>
 
-      {loading && <ActivityIndicator />}
-      {error && <Text>{error}</Text>}
+      {loading && <ActivityIndicator color={COLORS.accent} />}
+      {error && <Text className="text-center text-danger">{error}</Text>}
       {result && (
         <SearchResultCard result={result} onAdd={handleAdd} added={added} />
       )}
       {scanned && !loading && (
-        <Button title="Scan again" onPress={handleScanAgain} />
+        <AppButton
+          title="Scan again"
+          variant="secondary"
+          onPress={handleScanAgain}
+        />
       )}
     </View>
   );

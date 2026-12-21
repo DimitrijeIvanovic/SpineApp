@@ -1,4 +1,5 @@
-import { Button, View } from "react-native";
+import AppButton from "@/components/AppButton";
+import { View } from "react-native";
 import type { StatusFilterValue } from "../../types/types";
 
 interface StatusFilterProps {
@@ -8,24 +9,32 @@ interface StatusFilterProps {
 
 const StatusFilter = ({ currentChoice, onChange }: StatusFilterProps) => {
   return (
-    <View>
-      <Button
+    <View className="mb-2 flex-row flex-wrap gap-2">
+      <AppButton
         title="All"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("all")}
         disabled={currentChoice === "all"}
       />
-      <Button
+      <AppButton
         title="To read"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("to_read")}
         disabled={currentChoice === "to_read"}
       />
-      <Button
+      <AppButton
         title="Reading"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("reading")}
         disabled={currentChoice === "reading"}
       />
-      <Button
+      <AppButton
         title="Read"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("read")}
         disabled={currentChoice === "read"}
       />

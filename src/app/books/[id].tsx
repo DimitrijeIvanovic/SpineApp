@@ -1,5 +1,7 @@
+import AppButton from "@/components/AppButton";
 import StarRating from "@/components/StarRating";
 import StatusPicker from "@/components/StatusPicker";
+import { COLORS } from "@/constants/colors";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import * as ImagePicker from "expo-image-picker";
@@ -14,9 +16,9 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Button,
   Image,
   Pressable,
+  ScrollView,
   Text,
   TextInput,
   View,
@@ -67,11 +69,19 @@ const BookDetail = () => {
   }, [book?.current_page]);
 
   if (loading) {
-    return <ActivityIndicator />;
+    return (
+      <View className="flex-1 items-center justify-center bg-paper">
+        <ActivityIndicator color={COLORS.accent} />
+      </View>
+    );
   }
 
   if (!book) {
-    return <Text>Book not found.</Text>;
+    return (
+      <View className="flex-1 items-center justify-center bg-paper">
+        <Text className="text-base text-muted">Book not found.</Text>
+      </View>
+    );
   }
 
   const handleSavePage = () => {
@@ -174,67 +184,130 @@ const BookDetail = () => {
   };
 
   return (
-    <View>
+    <ScrollView
+      className="flex-1 bg-paper"
+      contentContainerClassName="gap-4 p-4 pb-12"
+      automaticallyAdjustKeyboardInsets
+    >
       <Stack.Screen options={{ title: book.title }} />
-      {book.cover_url ? (
-        <Image
-          source={{ uri: book.cover_url }}
-          style={{ height: 180, width: 120 }}
-        />
-      ) : (
-        <View style={{ height: 180, width: 120, backgroundColor: "gray" }}>
-          <Text>No Cover</Text>
+
+      <View className="flex-row gap-4">
+        <View className="gap-2">
+          {book.cover_url ? (
+            <Image
+              source={{ uri: book.cover_url }}
+              className="h-44 w-28 rounded-lg"
+            />
+          ) : (
+            <View className="h-44 w-28 items-center justify-center rounded-lg bg-line">
+              <Text className="text-xs text-muted">No Cover</Text>
+            </View>
+          )}
+          <AppButton
+            title="Change cover"
+            variant="secondary"
+            size="sm"
+            onPress={handleChangeCover}
+            disabled={uploading}
+          />
+          {uploading && <ActivityIndicator color={COLORS.accent} />}
         </View>
-      )}
 
-      <Button
-        title="Change cover"
-        onPress={handleChangeCover}
-        disabled={uploading}
-      />
-      {uploading && <ActivityIndicator />}
+        <View className="flex-1 gap-1.5">
+          <View className="flex-row items-start gap-2">
+            <Text className="flex-1 text-xl font-bold text-ink">
+              Title: {book.title}
+            </Text>
+            <Pressable onPress={() => toggleFavorite(bookId)} hitSlop={8}>
+              <Text className="text-3xl text-accent">
+                {isFavorite ? "♥" : "♡"}
+              </Text>
+            </Pressable>
+          </View>
+          <Text className="text-base text-ink">Author: {book.author}</Text>
+          <Text className="text-sm text-muted">
+            Pages: {book.total_pages ?? "Unknown"}
+          </Text>
+          <Text className="text-sm text-muted">
+            ISBN: {book.isbn ?? "Unknown"}
+          </Text>
+        </View>
+      </View>
 
-      <Text>Title: {book.title}</Text>
-      <Pressable onPress={() => toggleFavorite(bookId)}>
-        <Text>{isFavorite ? "♥" : "♡"}</Text>
-      </Pressable>
-      <Text>Author: {book.author}</Text>
-      <Text>Pages: {book.total_pages ?? "Unknown"}</Text>
-      <Text>ISBN: {book.isbn ?? "Unknown"}</Text>
-      <StatusPicker currentStatus={book.status} onChange={handleStatusChange} />
-
-      {book.total_pages ? (
-        <Text>
-          {book.current_page}/{book.total_pages}
+      <View className="gap-3 rounded-2xl bg-card p-4 shadow-sm">
+        <Text className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Status
         </Text>
-      ) : (
-        <Text>{book.current_page}</Text>
-      )}
+        <StatusPicker
+          currentStatus={book.status}
+          onChange={handleStatusChange}
+        />
+      </View>
 
-      <Button title="-" onPress={() => savePage(book.current_page - 1)} />
-      <TextInput
-        value={pageInput}
-        onChangeText={setPageInput}
-        keyboardType="number-pad"
-      />
-      <Button title="+" onPress={() => savePage(book.current_page + 1)} />
-      <Button title="Save" onPress={handleSavePage} />
-      {review ? (
-        <>
-          <StarRating rating={review.rating} onRate={() => {}} />
-          <Text>{review.text}</Text>
-          <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
-            Edit review
+      <View className="gap-3 rounded-2xl bg-card p-4 shadow-sm">
+        <Text className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Progress
+        </Text>
+        {book.total_pages ? (
+          <Text className="text-2xl font-bold text-ink">
+            {book.current_page}/{book.total_pages}
+          </Text>
+        ) : (
+          <Text className="text-2xl font-bold text-ink">
+            {book.current_page}
+          </Text>
+        )}
+
+        <View className="flex-row items-center gap-2">
+          <AppButton
+            title="-"
+            variant="secondary"
+            size="sm"
+            onPress={() => savePage(book.current_page - 1)}
+          />
+          <TextInput
+            className="flex-1 rounded-xl border border-line bg-paper h-10 px-3 text-center text-[16px] text-ink"
+            value={pageInput}
+            onChangeText={setPageInput}
+            keyboardType="number-pad"
+          />
+          <AppButton
+            title="+"
+            variant="secondary"
+            size="sm"
+            onPress={() => savePage(book.current_page + 1)}
+          />
+          <AppButton title="Save" size="sm" onPress={handleSavePage} />
+        </View>
+      </View>
+
+      <View className="gap-3 rounded-2xl bg-card p-4 shadow-sm">
+        <Text className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Review
+        </Text>
+        {review ? (
+          <>
+            <StarRating rating={review.rating} onRate={() => {}} />
+            <Text className="text-base leading-6 text-ink">{review.text}</Text>
+            <Link
+              href={{ pathname: "/books/[id]/review", params: { id } }}
+              style={{ color: COLORS.accent, fontWeight: "600" }}
+            >
+              Edit review
+            </Link>
+          </>
+        ) : (
+          <Link
+            href={{ pathname: "/books/[id]/review", params: { id } }}
+            style={{ color: COLORS.accent, fontWeight: "600" }}
+          >
+            Write review
           </Link>
-        </>
-      ) : (
-        <Link href={{ pathname: "/books/[id]/review", params: { id } }}>
-          Write review
-        </Link>
-      )}
+        )}
+      </View>
 
-      <Button title="Delete book" onPress={handleDelete} />
-    </View>
+      <AppButton title="Delete book" variant="danger" onPress={handleDelete} />
+    </ScrollView>
   );
 };
 

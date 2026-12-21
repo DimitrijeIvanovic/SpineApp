@@ -1,4 +1,5 @@
-import { Button, View } from "react-native";
+import AppButton from "@/components/AppButton";
+import { View } from "react-native";
 
 interface ReminderTimePickerProps {
   currentTime: string;
@@ -12,11 +13,13 @@ const ReminderTimePicker = ({
   onChange,
 }: ReminderTimePickerProps) => {
   return (
-    <View>
+    <View className="flex-row flex-wrap gap-2">
       {REMINDER_TIMES.map((time) => (
-        <Button
+        <AppButton
           key={time}
           title={time}
+          variant="chip"
+          size="sm"
           disabled={currentTime === time}
           onPress={() => onChange(time)}
         />

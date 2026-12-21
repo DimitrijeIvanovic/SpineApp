@@ -1,12 +1,14 @@
+import AppButton from "@/components/AppButton";
 import BookCard from "@/components/BookCard";
 import ReminderTimePicker from "@/components/ReminderTimePicker";
+import { COLORS } from "@/constants/colors";
 import { AuthContext } from "@/context/AuthContext";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import { requestNotificationPermission } from "@/services/notifications";
 import { router } from "expo-router";
 import { useContext, useEffect, useState } from "react";
-import { Alert, Button, Switch, Text, TextInput } from "react-native";
+import { Alert, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Book } from "../../../types/types";
 
@@ -77,45 +79,85 @@ const Profile = () => {
     .filter((book): book is Book => book !== undefined);
 
   return (
-    <SafeAreaView>
-      <Text>
-        {readThisYearCount} / {settings.readingGoal} books read in {currentYear}
-      </Text>
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.paper }}>
+      <ScrollView
+        contentContainerClassName="gap-4 px-4 pb-10"
+        automaticallyAdjustKeyboardInsets
+      >
+        <Text className="mt-2 text-3xl font-bold text-ink">Profile</Text>
 
-      <Button title="-" onPress={() => saveGoal(settings.readingGoal - 1)} />
-      <TextInput
-        value={goalInput}
-        onChangeText={setGoalInput}
-        keyboardType="number-pad"
-      />
-      <Button title="+" onPress={() => saveGoal(settings.readingGoal + 1)} />
-      <Button title="Save" onPress={handleSaveGoal} />
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-sm">
+          <Text className="text-xs font-semibold uppercase tracking-wider text-muted">
+            Reading goal
+          </Text>
+          <Text className="text-lg font-semibold text-ink">
+            {readThisYearCount} / {settings.readingGoal} books read in{" "}
+            {currentYear}
+          </Text>
+          <View className="flex-row items-center gap-2">
+            <AppButton
+              title="-"
+              variant="secondary"
+              size="sm"
+              onPress={() => saveGoal(settings.readingGoal - 1)}
+            />
+            <TextInput
+              className="flex-1 rounded-xl border border-line bg-paper h-10 px-3 text-center text-[16px] text-ink"
+              value={goalInput}
+              onChangeText={setGoalInput}
+              keyboardType="number-pad"
+            />
+            <AppButton
+              title="+"
+              variant="secondary"
+              size="sm"
+              onPress={() => saveGoal(settings.readingGoal + 1)}
+            />
+            <AppButton title="Save" size="sm" onPress={handleSaveGoal} />
+          </View>
+        </View>
 
-      <Text>Recently viewed</Text>
-      {recentlyViewedBooks.length === 0 ? (
-        <Text>No books viewed yet</Text>
-      ) : (
-        recentlyViewedBooks.map((book) => (
-          <BookCard
-            key={book.id}
-            book={book}
-            onPress={() =>
-              router.push({ pathname: "/books/[id]", params: { id: book.id } })
-            }
-          />
-        ))
-      )}
+        <View className="gap-3">
+          <Text className="text-xl font-bold text-ink">Recently viewed</Text>
+          {recentlyViewedBooks.length === 0 ? (
+            <Text className="text-muted">No books viewed yet</Text>
+          ) : (
+            recentlyViewedBooks.map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                onPress={() =>
+                  router.push({
+                    pathname: "/books/[id]",
+                    params: { id: book.id },
+                  })
+                }
+              />
+            ))
+          )}
+        </View>
 
-      <Text>Daily reminder</Text>
-      <Switch value={settings.reminder} onValueChange={handleReminderToggle} />
-      {settings.reminder && (
-        <ReminderTimePicker
-          currentTime={settings.timeOfDay}
-          onChange={(time) => updateSettings({ timeOfDay: time })}
-        />
-      )}
+        <View className="gap-3 rounded-2xl bg-card p-4 shadow-sm">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-base font-semibold text-ink">
+              Daily reminder
+            </Text>
+            <Switch
+              trackColor={{ true: COLORS.accent, false: COLORS.line }}
+              value={settings.reminder}
+              onValueChange={handleReminderToggle}
+            />
+          </View>
+          {settings.reminder && (
+            <ReminderTimePicker
+              currentTime={settings.timeOfDay}
+              onChange={(time) => updateSettings({ timeOfDay: time })}
+            />
+          )}
+        </View>
 
-      <Button title="Sign out" onPress={signOut} />
+        <AppButton title="Sign out" variant="danger" onPress={signOut} />
+      </ScrollView>
     </SafeAreaView>
   );
 };

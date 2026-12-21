@@ -1,14 +1,16 @@
+import AppButton from "@/components/AppButton";
 import BookCard from "@/components/BookCard";
 import ListEmptyComponent from "@/components/ListEmptyComponent";
 import SortPicker from "@/components/SortPicker";
 import StatusFilter from "@/components/StatusFilter";
+import { COLORS } from "@/constants/colors";
 import { BooksContext } from "@/context/BooksContext";
 import { SettingsContext } from "@/context/SettingsContext";
 import { buildBooksHtml } from "@/services/print";
 import * as Print from "expo-print";
 import { router } from "expo-router";
 import { useContext, useState } from "react";
-import { Alert, Button, FlatList, Text } from "react-native";
+import { Alert, FlatList, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { StatusFilterValue } from "../../../types/types";
 
@@ -61,31 +63,44 @@ const Library = () => {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <Text>Library</Text>
-      <StatusFilter currentChoice={filter} onChange={setFilter} />
-      <SortPicker
-        currentSorting={settings.sorting}
-        onChange={(newSort) => updateSettings({ sorting: newSort })}
-      />
-      <Button title="Print list" onPress={handlePrint} />
-
-      {error && <Text>{error}</Text>}
-      <FlatList
-        data={sortedBooks}
-        renderItem={({ item }) => (
-          <BookCard
-            book={item}
-            onPress={() =>
-              router.push({ pathname: "/books/[id]", params: { id: item.id } })
-            }
+    <SafeAreaView style={{ flex: 1, backgroundColor: COLORS.paper }}>
+      <View className="flex-1 px-4">
+        <View className="mb-3 mt-2 flex-row items-center justify-between">
+          <Text className="text-3xl font-bold text-ink">Library</Text>
+          <AppButton
+            title="Print list"
+            variant="secondary"
+            size="sm"
+            onPress={handlePrint}
           />
-        )}
-        keyExtractor={(item) => item.id.toString()}
-        ListEmptyComponent={ListEmptyComponent}
-        refreshing={loading}
-        onRefresh={reload}
-      />
+        </View>
+        <StatusFilter currentChoice={filter} onChange={setFilter} />
+        <SortPicker
+          currentSorting={settings.sorting}
+          onChange={(newSort) => updateSettings({ sorting: newSort })}
+        />
+
+        {error && <Text className="mb-2 text-danger">{error}</Text>}
+        <FlatList
+          data={sortedBooks}
+          renderItem={({ item }) => (
+            <BookCard
+              book={item}
+              onPress={() =>
+                router.push({
+                  pathname: "/books/[id]",
+                  params: { id: item.id },
+                })
+              }
+            />
+          )}
+          keyExtractor={(item) => item.id.toString()}
+          ListEmptyComponent={ListEmptyComponent}
+          refreshing={loading}
+          onRefresh={reload}
+          contentContainerClassName="gap-3 pb-8"
+        />
+      </View>
     </SafeAreaView>
   );
 };

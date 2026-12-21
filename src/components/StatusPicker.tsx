@@ -1,4 +1,5 @@
-import { Button, View } from "react-native";
+import AppButton from "@/components/AppButton";
+import { View } from "react-native";
 import type { BookStatus } from "../../types/types";
 
 interface StatusPickerProps {
@@ -8,19 +9,25 @@ interface StatusPickerProps {
 
 const StatusPicker = ({ currentStatus, onChange }: StatusPickerProps) => {
   return (
-    <View>
-      <Button
+    <View className="flex-row flex-wrap gap-2">
+      <AppButton
         title="To read"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("to_read")}
         disabled={currentStatus === "to_read"}
       />
-      <Button
+      <AppButton
         title="Reading"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("reading")}
         disabled={currentStatus === "reading"}
       />
-      <Button
+      <AppButton
         title="Read"
+        variant="chip"
+        size="sm"
         onPress={() => onChange("read")}
         disabled={currentStatus === "read"}
       />
